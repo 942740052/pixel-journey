@@ -1,0 +1,13 @@
+{
+  "name": "sprout-journey",
+  "private": true,
+  "scripts": {
+    "build": "node tools/check.cjs --build",
+    "test": "node tools/check.cjs && node tools/index.cjs",
+    "index": "node tools/index.cjs",
+    "finish": "node tools/finish.cjs"
+  },
+  "devDependencies": {
+    "fengari-node-cli": "0.1.0"
+  }
+}

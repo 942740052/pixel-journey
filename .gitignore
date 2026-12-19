@@ -1,0 +1,14 @@
+node_modules/
+editor/
+*.wprefab
+*.zip
+*.log
+.env*
+/*.json
+!/package.json
+!/package-lock.json
+/build/*.json
+/build/runtime.txt
+/.progress.lock
+*.tmp
+

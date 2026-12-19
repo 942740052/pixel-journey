@@ -1,0 +1,13 @@
+const fs=require('node:fs'), path=require('node:path')
+const {spawnSync}=require('node:child_process')
+process.chdir(path.join(__dirname,'..'))
+const read=name=>fs.readFileSync('src/'+name+'.lua','utf8')
+fs.mkdirSync('build',{recursive:true})
+fs.writeFileSync('build/Journey.lua',['01_catalog','02_encounter','03_roam','04_controls'].map(read).join('\n'))
+fs.writeFileSync('build/JourneyPanel.lua',read('Panel'))
+if(process.argv.includes('--build')) process.exit(0)
+const cli=path.resolve('node_modules/fengari-node-cli',require('fengari-node-cli/package.json').bin.fengari)
+const r=spawnSync(process.execPath,[cli,'tests/core.lua'],{encoding:'utf8'})
+process.stdout.write(r.stdout||'')
+if(r.status!==0||r.stderr||!/^PASS /m.test(r.stdout))throw Error(r.stderr||'Lua regression failed')
+

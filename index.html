@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素旅伴 · 开发进度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ec;color:#163d36;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:30px 5%}header{background:#123f39;display:grid;grid-template-columns:1fr 1fr;color:#fff;border-radius:16px;overflow:hidden}header div{padding:28px}img{width:100%;height:100%;object-fit:cover}h1{font-size:36px;margin:8px 0}small,header a{color:#caefae}a{color:#106858;text-underline-offset:4px;overflow-wrap:anywhere}nav,form,footer{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;align-items:center}input,button,select{font:inherit;color:inherit;background:white;padding:9px 13px;border:1px solid #b4caba;border-radius:8px;cursor:pointer}input{flex:1;min-width:0;cursor:text}button[aria-pressed=true]{background:#174a42;color:white}article{padding:18px 22px;background:white;border:1px solid #dde5da;border-radius:12px;margin:12px 0}article:target{outline:3px solid #ecac47}h2{font-size:18px;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}h2 a{font:600 15px monospace}b{margin-left:auto;background:#ebf5e8;padding:4px 10px;font-size:13px;border-radius:6px}b[data-wait=true]{background:#fff0cf;color:#875118}p{margin:9px 0}aside{color:#48635e}footer{font-size:13px;margin:12px 0 0}output{font-size:14px} @media(max-width:680px){header{grid-template-columns:1fr}img{max-height:155px}nav button{padding:5px 8px;font-size:13px}article{padding:14px}h2{font-size:16px}b{margin:0}input{flex-basis:100%}}
+</style>
+<main><header><div><small id="stamp"></small><h1>像素旅伴</h1>造世界原生版 · 开发进度<br>优先验证双机助战和竖屏操作<p><a href="README.md">接手指南</a>　<a href="tests/verification.md">测试记录</a>　<a href="PROGRESS.md">文字索引</a>　<a href="AGENT_PROMPT.md">Agent 提示词</a>　<a href="HISTORY.md">更新记录</a></p></div><img src="build/village-small.png" alt="芽铃村编辑器预览"></header>
+<nav aria-label="验证状态"></nav>
+<form onsubmit="return false"><input type="search" placeholder="搜索编号、玩法、文件名，如 M01 或收服" aria-label="搜索模块"><select aria-label="优先级"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select><button type="reset">重置</button></form>
+<output aria-live="polite"></output><section></section></main>
+<script src="progress.js"></script><script>
+const $=s=>document.querySelector(s),{items,date,version}=journey
+$('#stamp').textContent=version+'　/　'+date
+let state='全部'
+function draw(){
+ const q=$('input').value.trim().toLowerCase().split(/\s+/)
+ const rows=items.filter(r=>(state==='全部'||r[2]===state)&&(!$('select').value||r[3]===$('select').value)&&q.every(t=>r.join(' ').toLowerCase().includes(t)))
+ $('nav').replaceChildren()
+ for(const s of new Set(['全部',...items.map(r=>r[2])])){
+  const b=document.createElement('button')
+  b.textContent=s+' '+items.filter(r=>s==='全部'||r[2]===s).length
+  b.setAttribute('aria-pressed',s===state)
+  b.onclick=()=>{state=s;draw()}
+  $('nav').append(b)
+ }
+ $('output').textContent='显示 '+rows.length+' / '+items.length+' 项　·　点击编号定位模块　·　模拟通过仍需实机验证'
+ $('section').replaceChildren()
+ const add=(p,tag,t)=>{const e=document.createElement(tag);e.textContent=t;p.append(e);return e}
+ for(const [id,name,status,priority,now,next,...links] of rows){
+  const a=add($('section'),'article','');a.id=id
+  const h=add(a,'h2','');add(h,'a',id).href='#'+id;add(h,'span',name)
+  add(h,'b',priority+' · '+status).dataset.wait=status.startsWith('待')
+  add(a,'p',now);add(a,'aside','下一步　'+next)
+  const f=add(a,'footer','')
+  for(const file of links)add(f,'a',file).href=file
+ }
+ if(!rows.length)add($('section'),'p','没有匹配项，重置筛选后再试。')
+}
+$('form').oninput=draw
+$('form').onreset=()=>{state='全部';setTimeout(draw,0)}
+draw()
+document.getElementById(location.hash.slice(1))?.scrollIntoView()
+</script></html>
