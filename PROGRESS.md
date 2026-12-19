@@ -101,3 +101,11 @@ P2 · 待开发　当前为造世界原生原型，未制作本作参赛 HTML，
 下一步　确认活动一的格式、工具和截止要求，再决定适配。
 
 [README.md](README.md) · [tests/verification.md](tests/verification.md)
+
+## T1 运行时适配层与单机降级
+
+P0 · 模拟通过　适配层收敛 Players、Camera、Time 与节点查找，无服务时空转并在回归中报出缺失名称；缺 Wild4、Buddy4、Buddy5 只跳过该节点。
+
+下一步　编辑器单机预览进村开战，再临时移除 Wild4 与 Buddy4 复测日志与玩法可用性。
+
+[src/00_platform.lua](src/00_platform.lua) · [tests/core.lua](tests/core.lua) · [tests/verification.md](tests/verification.md)

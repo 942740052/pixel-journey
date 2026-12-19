@@ -30,10 +30,13 @@ local function say(s)
  untilMsg=clock+2.8
 end
 local function moveModel(t,x,y,z)
- t.position=UnityEngine.Vector3(home.x+x,home.y+y,home.z+z)
+ t.position=platform.vector(home.x+x,home.y+y,home.z+z)
 end
 local function showLead()
- for i,t in ipairs(buddies) do t.gameObject:SetActive(i==lead) end
+ for i=1,#species do
+  local t=buddies[i]
+  if t then t.gameObject:SetActive(i==lead) end
+ end
 end
 local function cycle()
  active=active%#party+1
@@ -49,12 +52,13 @@ local function earn(id,xp)
 end
 -- Support is evaluated at encounter entry, not on each button press.
 local function hasSupport()
- local roster=DouyinPlayerService.GetPlayers()
- local me=DouyinPlayerService.GetLocalPlayer()
- if not roster or not me or not me:GetActor() then return false end
- local id=me:GetActor().actorID
+ local roster=platform.roster()
+ local actor=platform.actor()
+ if not actor or not hero then return false end
+ local id=actor.actorID
  for i=0,roster.Length-1 do
-  local a=roster[i]:GetActor()
+  local other=roster[i]
+  local a=other and other:GetActor()
   if a and a.actorID~=id and math.abs(a.position.y-hero.y)<3 and distance(a.position.x,a.position.z,hero.x,hero.z)<=7 then return true end
  end
  return false

@@ -61,8 +61,8 @@ local ready=false
 function Start()
  home=self.transform.position
  for i=1,#species do
-  buddies[i]=self.transform:Find("Buddy"..i)
-  if i>1 then wild[i]={t=self.transform:Find("Wild"..i),next=0} end
+  buddies[i]=platform.node(self.transform,"Buddy"..i)
+  if i>1 then wild[i]={t=platform.node(self.transform,"Wild"..i),next=0} end
  end
  showLead()
  ready=true
@@ -70,11 +70,10 @@ end
 local adjusted=false
 function Update()
  if not ready then return end
- tick(UnityEngine.Time.deltaTime)
+ tick(platform.step())
  if hero and clock>1.5 and not adjusted then
   adjusted=true
-  DouyinCameraService.SetDistance(9)
-  DouyinCameraService.SetPitch(40)
+  platform.camera(9,40)
  end
 end
 

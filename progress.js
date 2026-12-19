@@ -13,7 +13,8 @@ const journey = {
     ["D01","跨局存档","待开发","P1","现有图鉴、队伍、经验与徽章仅保留在本局。","先确定平台存储能力和玩家标识，再验证重进与旧数据兼容。","src/01_catalog.lua","README.md"],
     ["A01","立体像素模型","已构建","P2","五只伙伴和一名训练师已有模型，玩家沿用编辑器角色。","为同伴添加转向和待机动作，测试低端设备。","creature.js","fliers.js","assemble.js","models/model-bud.js"],
     ["E01","原生预制体与交接","已构建","P0","原生预制体已在本地验证，公开源码含模型脚本、自动回归和进度回写工具。","在空白造世界项目验证导入、资源权限和出生点。","tools/build.ps1","tests/verification.md","README.md"],
-    ["R01","活动适配与提交","待开发","P2","当前为造世界原生原型，未制作本作参赛 HTML，未发布。","确认活动一的格式、工具和截止要求，再决定适配。","README.md","tests/verification.md"]
+    ["R01","活动适配与提交","待开发","P2","当前为造世界原生原型，未制作本作参赛 HTML，未发布。","确认活动一的格式、工具和截止要求，再决定适配。","README.md","tests/verification.md"],
+    ["T1","运行时适配层与单机降级","模拟通过","P0","适配层收敛 Players、Camera、Time 与节点查找，无服务时空转并在回归中报出缺失名称；缺 Wild4、Buddy4、Buddy5 只跳过该节点。","编辑器单机预览进村开战，再临时移除 Wild4 与 Buddy4 复测日志与玩法可用性。","src/00_platform.lua","tests/core.lua","tests/verification.md"]
   ]
 }
 if(typeof module!=="undefined") module.exports=journey

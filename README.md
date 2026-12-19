@@ -18,7 +18,7 @@
 
 ## 源码与构建
 
-- src/01_catalog.lua 维护物种、栖息地、队伍状态、助战。02_encounter.lua 负责单回合与结算，03_roam.lua 负责行走、跟随与目标选择，04_controls.lua 负责面板状态和生命周期。Panel.lua 对接按钮，ui 目录包含横竖版。
+- src/00_platform.lua 收敛 Players、Camera、Time 与节点查找，缺平台服务或缺节点时按名字报出并降级。01_catalog.lua 维护物种、栖息地、队伍状态、助战。02_encounter.lua 负责单回合与结算，03_roam.lua 负责行走、跟随与目标选择，04_controls.lua 负责面板状态和生命周期。Panel.lua 对接按钮，ui 目录包含横竖版。
 - map.js 为地图生成代码。creature.js 是 KIND 模板，bud、mist、star、ranger 对应常规模型。echo、reef 使用公共前段与 fliers.js。已生成的模型脚本与 GLB 见 editor/author/assets/models 各目录的 static 和 package。根目录各资源 JSON 保存归档引用，跨账号可能失效。
 - assemble.js 是编辑器场景 SDK 函数体，依赖 scene 和 uris，读取对应 JSON 的 data.uri。父节点 n1 依赖当时场景。已有节点时避免重复执行。
 - build/sprout.wprefab 为已导出的原生预制体。editor/author 是编辑快照，editor/project 保存场景、项目信息与本版脚本模块。快照用于核对和恢复参考，未包含完整编辑器缓存。

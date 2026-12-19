@@ -28,7 +28,7 @@ local function finish(result)
  earn(lead,duel and 3 or 2)
  if not duel then
   wild[id].next=clock+zones[id].respawn
-  wild[id].t.gameObject:SetActive(false)
+  if wild[id].t then wild[id].t.gameObject:SetActive(false) end
  else
   trainer.next=clock+rules.rest
  end

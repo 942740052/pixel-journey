@@ -1,3 +1,65 @@
+-- Platform services are injected by the editor and are absent in a bare
+-- single-player preview or a headless run. Every access is resolved here with a
+-- default, so a missing service degrades instead of raising "attempt to index a
+-- nil value" on the first frame.
+local platform={missing={}}
+local reported={}
+local emptyRoster={Length=0}
+local fallbackStep=1/60
+-- A half-injected global would fail later inside a frame, so report once per
+-- name and keep the exact name for the caller and the log.
+local function report(what)
+ if reported[what] then return end
+ reported[what]=true
+ table.insert(platform.missing,what)
+ print("[平台] "..what)
+end
+local function service(name,obj,field)
+ if obj==nil or (field and obj[field]==nil) then
+  report("缺少平台服务 "..name..(field and "."..field or ""))
+  return nil
+ end
+ return obj
+end
+function platform.vector(x,y,z)
+ if UnityEngine and UnityEngine.Vector3 then return UnityEngine.Vector3(x,y,z) end
+ return {x=x,y=y,z=z}
+end
+function platform.step()
+ local clock=UnityEngine and UnityEngine.Time
+ if clock and clock.deltaTime then return clock.deltaTime end
+ report("缺少平台服务 UnityEngine.Time.deltaTime")
+ return fallbackStep
+end
+function platform.actor()
+ local s=service("DouyinPlayerService",DouyinPlayerService,"GetLocalPlayer")
+ if not s then return nil end
+ local user=s.GetLocalPlayer()
+ if not user then return nil end
+ return user:GetActor()
+end
+function platform.roster()
+ local s=service("DouyinPlayerService",DouyinPlayerService,"GetPlayers")
+ if not s then return emptyRoster end
+ return s.GetPlayers() or emptyRoster
+end
+function platform.camera(distance,pitch)
+ local s=service("DouyinCameraService",DouyinCameraService,"SetDistance")
+ if not s then return false end
+ s.SetDistance(distance)
+ if s.SetPitch then s.SetPitch(pitch) end
+ return true
+end
+-- Nodes are bound by name on purpose. ipairs silently stopped at the first nil
+-- Buddy and a nil Wild crashed on SetActive, so a missing node is reported with
+-- its own name and the caller skips only that node.
+function platform.node(root,path)
+ local node=root and root.Find and root:Find(path)
+ if not node then report("缺少节点 "..path) return nil end
+ return node
+end
+Platform=platform
+
 -- All coordinates are relative to the village root. Index 1 is the starter.
 local species={
  {name="芽尾狐",skill="叶刃",hp=28,power=7,element=1},
@@ -30,10 +92,13 @@ local function say(s)
  untilMsg=clock+2.8
 end
 local function moveModel(t,x,y,z)
- t.position=UnityEngine.Vector3(home.x+x,home.y+y,home.z+z)
+ t.position=platform.vector(home.x+x,home.y+y,home.z+z)
 end
 local function showLead()
- for i,t in ipairs(buddies) do t.gameObject:SetActive(i==lead) end
+ for i=1,#species do
+  local t=buddies[i]
+  if t then t.gameObject:SetActive(i==lead) end
+ end
 end
 local function cycle()
  active=active%#party+1
@@ -49,12 +114,13 @@ local function earn(id,xp)
 end
 -- Support is evaluated at encounter entry, not on each button press.
 local function hasSupport()
- local roster=DouyinPlayerService.GetPlayers()
- local me=DouyinPlayerService.GetLocalPlayer()
- if not roster or not me or not me:GetActor() then return false end
- local id=me:GetActor().actorID
+ local roster=platform.roster()
+ local actor=platform.actor()
+ if not actor or not hero then return false end
+ local id=actor.actorID
  for i=0,roster.Length-1 do
-  local a=roster[i]:GetActor()
+  local other=roster[i]
+  local a=other and other:GetActor()
   if a and a.actorID~=id and math.abs(a.position.y-hero.y)<3 and distance(a.position.x,a.position.z,hero.x,hero.z)<=7 then return true end
  end
  return false
@@ -90,7 +156,7 @@ local function finish(result)
  earn(lead,duel and 3 or 2)
  if not duel then
   wild[id].next=clock+zones[id].respawn
-  wild[id].t.gameObject:SetActive(false)
+  if wild[id].t then wild[id].t.gameObject:SetActive(false) end
  else
   trainer.next=clock+rules.rest
  end
@@ -142,13 +208,13 @@ local function roam()
  for id,zone in pairs(zones) do
   local obj=wild[id]
   local visible=clock>=obj.next and count()>=(zone.need or 1)
-  if visible~=obj.shown then obj.shown=visible;obj.t.gameObject:SetActive(visible) end
+  if visible~=obj.shown then obj.shown=visible;if obj.t then obj.t.gameObject:SetActive(visible) end end
   if visible then
    if not battle or battle.id~=id then
     local a=clock*.53+id*1.7
     obj.x=zone.x+zone.r*math.sin(a)
     obj.z=zone.z+zone.r*.65*math.sin(2*a)
-    moveModel(obj.t,obj.x,zone.height+.09+.09*math.sin(a*5),obj.z)
+    if obj.t then moveModel(obj.t,obj.x,zone.height+.09+.09*math.sin(a*5),obj.z) end
    end
    local d=distance(x,z,obj.x,obj.z)
    if d<best and math.abs(hero.y-home.y-zone.height)<3.2 then best=d;target=id end
@@ -162,18 +228,19 @@ local function roam()
  end
 end
 local function tick(dt)
- local user=DouyinPlayerService.GetLocalPlayer()
- local actor=user and user:GetActor()
+ local actor=platform.actor()
  if not actor then hero=nil;return end
  clock=clock+dt
  hero=actor.position
  if hero.y<home.y-6 then actor:Respawn();battle=nil;menu=nil;return end
  local t=buddies[lead]
- local p=t.position
  local blend=math.min(1,dt*6)
- if distance(hero.x,hero.z,p.x,p.z)>6 then blend=1 end
- local bob=(lead>=3 and .46 or .05)+.07*math.sin(clock*5)
- t.position=UnityEngine.Vector3(p.x+(hero.x-1.12-p.x)*blend,hero.y+bob,p.z+(hero.z-.63-p.z)*blend)
+ if t then
+  local p=t.position
+  if distance(hero.x,hero.z,p.x,p.z)>6 then blend=1 end
+  local bob=(lead>=3 and .46 or .05)+.07*math.sin(clock*5)
+  t.position=platform.vector(p.x+(hero.x-1.12-p.x)*blend,hero.y+bob,p.z+(hero.z-.63-p.z)*blend)
+ end
  roam()
 end
 
@@ -240,8 +307,8 @@ local ready=false
 function Start()
  home=self.transform.position
  for i=1,#species do
-  buddies[i]=self.transform:Find("Buddy"..i)
-  if i>1 then wild[i]={t=self.transform:Find("Wild"..i),next=0} end
+  buddies[i]=platform.node(self.transform,"Buddy"..i)
+  if i>1 then wild[i]={t=platform.node(self.transform,"Wild"..i),next=0} end
  end
  showLead()
  ready=true
@@ -249,11 +316,10 @@ end
 local adjusted=false
 function Update()
  if not ready then return end
- tick(UnityEngine.Time.deltaTime)
+ tick(platform.step())
  if hero and clock>1.5 and not adjusted then
   adjusted=true
-  DouyinCameraService.SetDistance(9)
-  DouyinCameraService.SetPitch(40)
+  platform.camera(9,40)
  end
 end
 

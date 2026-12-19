@@ -1,7 +1,7 @@
 param([string]$AuthorRoot)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-$files='01_catalog','02_encounter','03_roam','04_controls'
+$files='00_platform','01_catalog','02_encounter','03_roam','04_controls'
 $logic=($files|ForEach-Object {Get-Content "$root/src/$_.lua" -Raw -Encoding utf8}) -join "`n"
 $panel=Get-Content "$root/src/Panel.lua" -Raw -Encoding utf8
 $enc=[System.Text.UTF8Encoding]::new($false)
