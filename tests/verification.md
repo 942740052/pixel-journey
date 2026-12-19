@@ -19,8 +19,19 @@
 - 回归价值：用改动前的 build/Journey.lua 跑同一组用例，分别报 `attempt to index a nil value (global 'UnityEngine')`、`attempt to call a nil value (field 'GetPlayers')`、`attempt to index a nil value (field 't')`，三条路径均被覆盖。
 - 未测：Panel.lua 的缺节点与缺组件分支需在编辑器删减层级后实测；编辑器单机进村开战、竖屏与真机联机未涉及。
 
+## T2 · 竖屏重排与面板回归（模拟）
+
+- 环境：仓库根目录，Node.js 22；逻辑用 fengari-node-cli 0.1.0 跑 npm test，排版用本机 Chrome 157 无头模式跑 npm run ui（`/opt/google/chrome/chrome`，需用真实二进制，桌面包装脚本不接受启动参数）。
+- 改动：ui/1170x2532.html 改为两行信息条加 2×2 按钮，尺寸与字号统一按 `calc(N * 100vw/1170)` 缩放，按钮文案取 ReadPanel 的闲置四键；ui/1920x1080.html 仅去掉 body 默认 8 像素外边距，排布未动；04_controls.lua 新增 Press，按 0.18 秒节拍丢弃同拍重复点击；Panel.lua 改调 host.Press，并在重复 Start 时先移除旧监听。
+- 预期：竖屏 6 行文本（head、note、cap1 至 cap4）全部在自己的框内；横屏排布与改动前一致；一次点击只结算一回合，同拍连点不双结算。
+- 实际：npm run ui 输出 `build/ui-portrait.png PASS 6/6 lines all inside viewport 1170x2532 head 32px`、`build/ui-landscape.png PASS 6/6 lines all inside viewport 1920x1080 head 32px`；把窗口加宽到 2340 后 head 字号为 64px，确认字号随屏宽缩放。npm test 三行 PASS：原有用例、T1 三组、T2 连点与重复绑定。
+- 变异验证：把 pressGap 改为 -1 后用例在 `露角兽 体力22 missing from … 体力13` 失败，说明双结算会被发现；删掉 Panel 的 RemoveListener 后用例在「重复绑定后 act1 应只有一个监听」失败。
+- 未测：编辑器内的真实 UI 节点、竖屏真机点击与触摸抖动阈值（0.18 秒为估计值）、真机双指连点、引擎侧按钮重复回调均未实测；npm run ui 依赖本机 Chrome，未接入 CI，GitHub Actions 只跑 npm test。
+- 截图：[竖屏 1170×2532](../build/ui-portrait.png) · [横屏 1920×1080](../build/ui-landscape.png)
+
 ## 下轮验收
 
+- T2 在编辑器竖屏预览进村开战，连点攻击键确认每回合只掉一次体力；确认 2×2 按钮与两行信息条无遮挡。真机复测触摸连点与字号可读性。
 - T1 在编辑器单机预览中进村、开战，确认无 nil 报错；临时移除 Wild4 与 Buddy4，确认日志按名字报出且其余玩法可用。
 - M01 两台设备分别以水平距离 6 米和 8 米开战，同高度下对比 30% 与 15%。高度差达到 3 米时取消加成。开战后移开应保留本战加成。双方图鉴应独立。
 - U01 横竖屏进村并完成首捕、切换、打开图鉴、退出，同时记录异常堆栈。

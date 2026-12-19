@@ -5,6 +5,7 @@
     "build": "node tools/check.cjs --build",
     "test": "node tools/check.cjs && node tools/index.cjs",
     "index": "node tools/index.cjs",
+    "ui": "node tools/ui.cjs",
     "finish": "node tools/finish.cjs"
   },
   "devDependencies": {

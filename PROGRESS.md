@@ -109,3 +109,11 @@ P0 · 模拟通过　适配层收敛 Players、Camera、Time 与节点查找，�
 下一步　编辑器单机预览进村开战，再临时移除 Wild4 与 Buddy4 复测日志与玩法可用性。
 
 [src/00_platform.lua](src/00_platform.lua) · [tests/core.lua](tests/core.lua) · [tests/verification.md](tests/verification.md)
+
+## T2 竖屏界面与点击结算
+
+P0 · 模拟通过　竖屏竖排通过无头 Chrome 排版检查（6/6 行不出框，字号随屏宽缩放），横屏排布未变；Press 去抖与面板重复绑定已由回归覆盖，变异验证能发现双结算。
+
+下一步　编辑器竖屏进村开战复测连点、遮挡与信息条两行；真机复测触摸去抖阈值。
+
+[ui/1170x2532.html](ui/1170x2532.html) · [build/ui-portrait.png](build/ui-portrait.png) · [build/ui-landscape.png](build/ui-landscape.png) · [tests/verification.md](tests/verification.md)

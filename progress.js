@@ -14,7 +14,8 @@ const journey = {
     ["A01","立体像素模型","已构建","P2","五只伙伴和一名训练师已有模型，玩家沿用编辑器角色。","为同伴添加转向和待机动作，测试低端设备。","creature.js","fliers.js","assemble.js","models/model-bud.js"],
     ["E01","原生预制体与交接","已构建","P0","原生预制体已在本地验证，公开源码含模型脚本、自动回归和进度回写工具。","在空白造世界项目验证导入、资源权限和出生点。","tools/build.ps1","tests/verification.md","README.md"],
     ["R01","活动适配与提交","待开发","P2","当前为造世界原生原型，未制作本作参赛 HTML，未发布。","确认活动一的格式、工具和截止要求，再决定适配。","README.md","tests/verification.md"],
-    ["T1","运行时适配层与单机降级","模拟通过","P0","适配层收敛 Players、Camera、Time 与节点查找，无服务时空转并在回归中报出缺失名称；缺 Wild4、Buddy4、Buddy5 只跳过该节点。","编辑器单机预览进村开战，再临时移除 Wild4 与 Buddy4 复测日志与玩法可用性。","src/00_platform.lua","tests/core.lua","tests/verification.md"]
+    ["T1","运行时适配层与单机降级","模拟通过","P0","适配层收敛 Players、Camera、Time 与节点查找，无服务时空转并在回归中报出缺失名称；缺 Wild4、Buddy4、Buddy5 只跳过该节点。","编辑器单机预览进村开战，再临时移除 Wild4 与 Buddy4 复测日志与玩法可用性。","src/00_platform.lua","tests/core.lua","tests/verification.md"],
+    ["T2","竖屏界面与点击结算","模拟通过","P0","竖屏竖排通过无头 Chrome 排版检查（6/6 行不出框，字号随屏宽缩放），横屏排布未变；Press 去抖与面板重复绑定已由回归覆盖，变异验证能发现双结算。","编辑器竖屏进村开战复测连点、遮挡与信息条两行；真机复测触摸去抖阈值。","ui/1170x2532.html","build/ui-portrait.png","build/ui-landscape.png","tests/verification.md"]
   ]
 }
 if(typeof module!=="undefined") module.exports=journey

@@ -103,3 +103,60 @@ Choose(1);expect(1,"铃鳍鱼")
 for i=1,3 do Choose(1) end
 expect(2,"对战胜利");assert(not map.Wild4)
 print("PASS 无服务不崩、无名单助战返回 false、缺节点报名字并跳过")
+-- T2: a tap settles one turn and a repeat inside the same beat is dropped.
+scene{}
+a.position=v(0,0,-7)
+DouyinPlayerService={GetLocalPlayer=function()return party[0]end,GetPlayers=function()return party end}
+DouyinCameraService={SetDistance=function()end,SetPitch=function()end}
+UnityEngine={Time={deltaTime=.1},Vector3=v}
+fresh();Start();tick(1)
+expect(3,"对战")
+Press(1);expect(1,"露角兽 体力22")
+Press(1);expect(1,"露角兽 体力22")
+tick(3);Press(1);expect(1,"露角兽 体力13")
+-- The panel binds by path. A second Start must replace its listener, not stack
+-- a duplicate that would settle a second turn per tap.
+local host={}
+host.Press=function(i) return Press(i) end
+host.Choose=function(i) return Choose(i) end
+host.ReadPanel=function() return ReadPanel() end
+local paths,buttons={},{}
+local function cap(path)
+ local c={text=""}
+ paths[path]={GetComponent=function() return c end}
+ return c
+end
+cap("info/head");cap("info/note")
+for i=1,4 do
+ cap("act"..i.."/cap"..i)
+ local b={listeners={}}
+ b.onClick={
+  AddListener=function(_,fn) table.insert(b.listeners,fn) end,
+  RemoveListener=function(_,fn)
+   for k,v in ipairs(b.listeners) do if v==fn then table.remove(b.listeners,k) break end end
+  end
+ }
+ paths["act"..i]={GetComponent=function() return b end}
+ buttons[i]=b
+end
+package.loaded["official.core.runtime_scope"]={from=function() return {
+ GetRuntimeHostScript=function() return host end,
+ GetGameObjectByPath=function(_,path) return paths[path] end
+} end}
+typeof=function(t) return t end
+CS={UnityEngine={UI={Text="Text",Button="Button"}}}
+scene{}
+a.position=v(0,0,-7)
+fresh();Start()
+local journeyUpdate=Update
+for i=1,10 do journeyUpdate() end
+expect(3,"对战")
+assert(loadfile("build/JourneyPanel.lua"))()
+Start();Start()
+assert(#buttons[1].listeners==1,"重复绑定后 act1 应只有一个监听")
+buttons[1].listeners[1]();buttons[1].listeners[1]()
+expect(1,"露角兽 体力22")
+for i=1,3 do journeyUpdate() end
+buttons[1].listeners[1]()
+expect(1,"露角兽 体力13")
+print("PASS 连点只结算一回合，面板重复绑定不叠加监听")

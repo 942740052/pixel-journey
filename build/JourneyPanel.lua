@@ -23,7 +23,10 @@ function Start()
   text[i+2]=get("act"..i.."/cap"..i,label)
   buttons[i]=get("act"..i,typeof(CS.UnityEngine.UI.Button))
   if buttons[i] then
-   actions[i]=function() if host then host.Choose(id) end end
+   -- Rebinding the same button must replace the old listener, otherwise one tap
+   -- would settle two turns.
+   if actions[i] then buttons[i].onClick:RemoveListener(actions[i]) end
+   actions[i]=function() if host then host.Press(id) end end
    buttons[i].onClick:AddListener(actions[i])
   end
  end

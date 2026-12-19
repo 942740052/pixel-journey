@@ -314,12 +314,25 @@ function Start()
  ready=true
 end
 local adjusted=false
+local beat=0
 function Update()
  if not ready then return end
- tick(platform.step())
+ local dt=platform.step()
+ beat=beat+dt
+ tick(dt)
  if hero and clock>1.5 and not adjusted then
   adjusted=true
   platform.camera(9,40)
  end
+end
+-- Panel taps land here so one tap settles exactly one turn. A repeat inside the
+-- same beat (touch plus click, or a rebuilt button firing twice) is dropped
+-- instead of resolving a second turn.
+local pressGap=.18
+local pressed=-1
+function Press(i)
+ if beat-pressed<pressGap then return end
+ pressed=beat
+ Choose(i)
 end
 
