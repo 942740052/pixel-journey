@@ -72,11 +72,11 @@ P0 · 待复测　横屏按钮已操作，竖屏真机与最新版完整回归�
 
 ## D01 跨局存档
 
-P1 · 待开发　现有图鉴、队伍、经验与徽章仅保留在本局。
+P1 · 模拟通过　state 收敛为单一表，05_save.lua 按玩家分键写档并带版本号与校验；重启、旧版本、损坏数据、双玩家隔离与内存回落五组用例通过。
 
-下一步　先确定平台存储能力和玩家标识，再验证重进与旧数据兼容。
+下一步　在编辑器确认键值存储接口并接入 JourneyStorage，退出重进验证图鉴、领队、经验与徽章，再换账号确认分键。
 
-[src/01_catalog.lua](src/01_catalog.lua) · [README.md](README.md)
+[src/05_save.lua](src/05_save.lua) · [src/01_catalog.lua](src/01_catalog.lua) · [tests/verification.md](tests/verification.md)
 
 ## A01 立体像素模型
 

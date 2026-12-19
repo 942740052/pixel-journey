@@ -4,49 +4,50 @@ local function startFight(id)
  local foe=duel and trainer.pet or id
  local lv=duel and trainer.level or (id==5 and 2 or 1)
  local hp=species[foe].hp+4*(lv-1)
- battle={assist=hasSupport(),id=id,foe=foe,level=lv,enemy=hp,max=hp,hp=species[lead].hp+4*(book[lead].level-1),energy=0,turn=1,msg="蓄力后进攻更强"}
+ state.battle={assist=hasSupport(),id=id,foe=foe,level=lv,enemy=hp,max=hp,hp=species[state.lead].hp+4*(state.book[state.lead].level-1),energy=0,turn=1,msg="蓄力后进攻更强"}
 end
 local function finish(result)
- local f=battle
- battle=nil
+ local f=state.battle
+ state.battle=nil
  if result=="run" then say("暂时撤退，队伍已恢复");return end
  if result=="loss" then say("惜败，休整后再试");return end
  local id=f.id
  local duel=id==rules.duel
  local mark=""
  if duel then
-  medal=true
+  state.medal=true
   mark="赢得芽铃徽章"
- elseif result=="catch" and not book[id] then
-  book[id]={level=1,xp=0}
-  if #party<rules.teamLimit then table.insert(party,id) end
+ elseif result=="catch" and not state.book[id] then
+  state.book[id]={level=1,xp=0}
+  if #state.party<rules.teamLimit then table.insert(state.party,id) end
   mark=species[id].name.." 加入图鉴"
  else
   mark="对战胜利"
  end
- local before=book[lead].level
- earn(lead,duel and 3 or 2)
+ local before=state.book[state.lead].level
+ earn(state.lead,duel and 3 or 2)
  if not duel then
-  wild[id].next=clock+zones[id].respawn
-  if wild[id].t then wild[id].t.gameObject:SetActive(false) end
+  state.wild[id].next=state.clock+zones[id].respawn
+  if state.wild[id].t then state.wild[id].t.gameObject:SetActive(false) end
  else
-  trainer.next=clock+rules.rest
+  state.trainerNext=state.clock+rules.rest
  end
- target=nil
- say(mark..(book[lead].level>before and " · 伙伴升级！" or " · 获得经验"))
+ state.target=nil
+ say(mark..(state.book[state.lead].level>before and " · 伙伴升级！" or " · 获得经验"))
+ save.write()
 end
 local function chance(f)
- if f.id==rules.duel or book[f.id] then return 0 end
+ if f.id==rules.duel or state.book[f.id] then return 0 end
  if f.enemy<=f.max*.25 then return 100 end
  return math.min(100,math.floor(15+70*(1-f.enemy/f.max)+5*f.energy+(f.assist and 15 or 0)))
 end
 local function turn(action)
- local f=battle
+ local f=state.battle
  if action==4 then finish("run");return end
  local guarding=action==2
  if action==1 then
-  local bonus=(species[lead].element%3+1==species[f.foe].element) and 2 or 0
-  local damage=species[lead].power+book[lead].level-1+bonus+f.energy*3
+  local bonus=(species[state.lead].element%3+1==species[f.foe].element) and 2 or 0
+  local damage=species[state.lead].power+state.book[state.lead].level-1+bonus+f.energy*3
   f.energy=0
   f.enemy=f.enemy-damage
   f.msg="造成"..damage.."点伤害"
@@ -57,7 +58,7 @@ local function turn(action)
  elseif action==3 then
   if chance(f)==0 then
    if f.energy<1 then f.msg="先格挡蓄力";return end
-   f.hp=math.min(species[lead].hp+4*(book[lead].level-1),f.hp+12)
+   f.hp=math.min(species[state.lead].hp+4*(state.book[state.lead].level-1),f.hp+12)
    f.energy=f.energy-1
    f.msg="回复体力"
   elseif math.random(1,100)<=chance(f) then finish("catch");return
@@ -70,4 +71,3 @@ local function turn(action)
  f.hp=f.hp-dmg;f.turn=f.turn+1
  if f.hp<=0 then finish("loss") end
 end
-

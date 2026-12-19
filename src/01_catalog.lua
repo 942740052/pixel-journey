@@ -14,38 +14,45 @@ local zones={
 }
 local rules={reach=5.5,leave=10,teamLimit=3,rest=12,duel=6}
 local trainer={name="阿岚",x=-5,z=1,pet=1,level=4}
-local clock,active,lead=0,1,1
-local party={1}
-local book={[1]={level=1,xp=0}}
-local wild,buddies={},{}
-local battle,target,hero,home,lastMsg,untilMsg,medal,menu
+-- Every mutable gameplay value lives in this one table, so 05_save.lua can
+-- snapshot and restore the profile without anything stranded in module locals.
+local state={
+ clock=0,active=1,lead=1,
+ party={1},
+ book={[1]={level=1,xp=0}},
+ wild={},buddies={},
+ battle=nil,target=nil,hero=nil,home=nil,trainerNext=nil,
+ lastMsg=nil,untilMsg=nil,medal=false,menu=nil,selection=1
+}
 local function distance(x,z,a,b) return math.sqrt((x-a)^2+(z-b)^2) end
 local function count()
  local n=0
- for _ in pairs(book) do n=n+1 end
+ for _ in pairs(state.book) do n=n+1 end
  return n
 end
 local function say(s)
- lastMsg=s
- untilMsg=clock+2.8
+ state.lastMsg=s
+ state.untilMsg=state.clock+2.8
 end
 local function moveModel(t,x,y,z)
- t.position=platform.vector(home.x+x,home.y+y,home.z+z)
+ t.position=platform.vector(state.home.x+x,state.home.y+y,state.home.z+z)
 end
 local function showLead()
  for i=1,#species do
-  local t=buddies[i]
-  if t then t.gameObject:SetActive(i==lead) end
+  local t=state.buddies[i]
+  if t then t.gameObject:SetActive(i==state.lead) end
  end
 end
+-- The leader is part of the profile, so switching saves immediately.
 local function cycle()
- active=active%#party+1
- lead=party[active]
+ state.active=state.active%#state.party+1
+ state.lead=state.party[state.active]
  showLead()
- say(species[lead].name.." 出战")
+ say(species[state.lead].name.." 出战")
+ save.write()
 end
 local function earn(id,xp)
- local pet=book[id]
+ local pet=state.book[id]
  pet.xp=pet.xp+xp
  while pet.xp>=3 and pet.level<10 do pet.xp=pet.xp-3;pet.level=pet.level+1 end
  if pet.level==10 then pet.xp=0 end
@@ -54,6 +61,7 @@ end
 local function hasSupport()
  local roster=platform.roster()
  local actor=platform.actor()
+ local hero=state.hero
  if not actor or not hero then return false end
  local id=actor.actorID
  for i=0,roster.Length-1 do

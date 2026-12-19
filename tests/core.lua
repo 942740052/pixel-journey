@@ -57,7 +57,7 @@ tick(35);expect(3,"寻踪");tick(100);expect(3,"挑战")
 print("PASS roster, rare unlock, retreat, assist, capture, switch, habitats, trainer victory, respawn, full book, level, cooldown")
 -- T1: the editor can start without platform services and with a trimmed scene.
 -- Reloading the bundle resets every gameplay local, so each case starts clean.
-local function fresh() assert(loadfile("build/Journey.lua"))() end
+local function fresh() assert(loadfile("build/Journey.lua"))();save.clear() end
 local function scene(skip)
  local map={}
  self={transform={position=v(0,0,0),Find=function(_,key)
@@ -160,3 +160,80 @@ for i=1,3 do journeyUpdate() end
 buttons[1].listeners[1]()
 expect(1,"露角兽 体力13")
 print("PASS 连点只结算一回合，面板重复绑定不叠加监听")
+-- T3: one versioned profile per player, written on finish and read on Start.
+local disk={}
+JourneyStorage={get=function(k) return disk[k] end,set=function(k,v) disk[k]=v end}
+scene{}
+DouyinPlayerService={GetLocalPlayer=function()return party[0]end,GetPlayers=function()return party end}
+DouyinCameraService={SetDistance=function()end,SetPitch=function()end}
+UnityEngine={Time={deltaTime=.1},Vector3=v}
+local function boot() assert(loadfile("build/Journey.lua"))() end
+math.random=function()return 1 end
+fresh();Start()
+a.position=v(0,0,-7);tick(1);Choose(1);Choose(3)
+a.position=v(18,0,0);tick(30);Choose(1);Choose(3)
+Choose(3)
+math.random=roll
+local before=save.snapshot()
+boot();Start()
+local after=save.snapshot()
+expect(1,"图鉴 3/5");expect(1,"露角兽")
+assert(after.book[1].level==2 and after.book[1].xp==1,"经验应随存档恢复")
+assert(after.lead==before.lead and #after.party==3,"领队与队伍应随存档恢复")
+print("PASS 重启后图鉴 3/5、领队、经验一致")
+-- An older version is ignored instead of crashing.
+fresh()
+disk[save.key()]=save.encode({version=1,book={[1]={level=9,xp=0}},party={1},lead=1,medal=true})
+Start()
+expect(1,"图鉴 1/5");expect(1,"等级1")
+print("PASS 旧版本存档不崩，回落新档")
+-- Truncated, non-table and inconsistent payloads all fall back.
+for _,bad in ipairs({"{[1]={level=2","not a save"}) do
+ fresh()
+ disk[save.key()]=bad
+ Start()
+ expect(1,"图鉴 1/5")
+end
+fresh()
+disk[save.key()]=save.encode({version=2,book={[1]={level=1,xp=0}},party={1,4},lead=1,medal=false})
+Start()
+expect(1,"图鉴 1/5")
+print("PASS 损坏与不一致存档不崩，回落新档")
+-- Two players on one device keep separate slots.
+local service={GetLocalPlayer=function()return party[0]end,GetPlayers=function()return party end}
+DouyinPlayerService=service
+fresh();Start()
+local keyOne=save.key()
+a.position=v(0,0,-7);tick(1)
+math.random=function()return 1 end
+Choose(1);Choose(3)
+a.position=v(18,0,0);tick(30)
+Choose(1);Choose(3)
+math.random=roll
+expect(1,"图鉴 3/5")
+local p2=player(7)
+service.GetLocalPlayer=function()return p2 end
+boot();Start()
+local keyTwo=save.key()
+expect(1,"图鉴 1/5")
+tick(1)
+math.random=function()return 1 end
+Choose(1);Choose(3)
+math.random=roll
+expect(1,"图鉴 2/5")
+service.GetLocalPlayer=function()return party[0]end
+boot();Start()
+expect(1,"图鉴 3/5")
+assert(keyOne~=keyTwo and disk[keyOne] and disk[keyTwo],"两名玩家应各有一份存档")
+print("PASS 双玩家存档互不覆盖")
+-- Without a platform store the profile still survives a scene reload.
+JourneyStorage=nil
+fresh();Start()
+a.position=v(0,0,-7);tick(1)
+math.random=function()return 1 end
+Choose(1);Choose(3)
+math.random=roll
+expect(1,"图鉴 2/5")
+boot();Start()
+expect(1,"图鉴 2/5")
+print("PASS 无平台存储时内存存档仍可恢复")
